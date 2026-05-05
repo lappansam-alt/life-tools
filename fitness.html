@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Weekly Fitness</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f7f5f2;
+      --surface: #ffffff;
+      --border: #e8e4de;
+      --text: #1a1a1a;
+      --muted: #7a7570;
+      --green: #2d8a55;
+      --green-light: #e8f5ee;
+      --green-border: #a8d5bc;
+      --orange: #d97706;
+      --orange-light: #fffbeb;
+      --red: #dc2626;
+      --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+      padding: 2rem 1rem 4rem;
+    }
+
+    .page-header {
+      max-width: 760px;
+      margin: 0 auto 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 1rem;
+    }
+
+    .page-header h1 {
+      font-family: 'DM Serif Display', Georgia, serif;
+      font-size: 2rem;
+      font-weight: 400;
+      letter-spacing: -0.01em;
+    }
+
+    .page-header p {
+      color: var(--muted);
+      margin-top: 0.2rem;
+      font-size: 0.88rem;
+    }
+
+    .streak-badge {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.65rem 1.25rem;
+      box-shadow: var(--shadow);
+      flex-shrink: 0;
+    }
+
+    .streak-value {
+      font-family: 'DM Serif Display', Georgia, serif;
+      font-size: 1.75rem;
+      line-height: 1;
+      color: var(--orange);
+    }
+
+    .streak-label {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--muted);
+      font-weight: 600;
+      margin-top: 0.2rem;
+      white-space: nowrap;
+    }
+
+    .layout {
+      max-width: 760px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    /* ── Completion card ── */
+    .completion-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.4rem 1.5rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+    }
+
+    .ring-wrap {
+      position: relative;
+      flex-shrink: 0;
+      width: 80px;
+      height: 80px;
+    }
+
+    .ring-wrap svg { transform: rotate(-90deg); }
+
+    .ring-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'DM Serif Display', Georgia, serif;
+      font-size: 1.3rem;
+      color: var(--text);
+    }
+
+    .completion-text h2 {
+      font-family: 'DM Serif Display', Georgia, serif;
+      font-size: 1.1rem;
+      font-weight: 400;
+    }
+
+    .completion-text p {
+      color: var(--muted);
+      font-size: 0.82rem;
+      margin-top: 0.15rem;
+    }
+
+    .day-dots {
+      display: flex;
+      gap: 0.45rem;
+      margin-top: 0.7rem;
+      align-items: center;
+    }
+
+    .day-pip {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .day-pip-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--border);
+      flex-shrink: 0;
+      transition: background 0.25s;
+    }
+
+    .day-pip-dot.done { background: var(--green); }
+
+    /* ── Day cards ── */
+    .days-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .day-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .day-card.done { border-color: var(--green-border); }
+    .day-card.rest { opacity: 0.55; }
+
+    .day-header {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      padding: 1rem 1.25rem;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .day-card.rest .day-header { cursor: default; }
+
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      flex-shrink: 0;
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .day-card.done .status-dot { background: var(--green); border-color: var(--green); }
+    .day-card.rest .status-dot { background: var(--border); border-color: transparent; }
+
+    .day-info { flex: 1; min-width: 0; }
+
+    .day-name {
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+
+    .day-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    .day-summary-text {
+      font-size: 0.78rem;
+      color: var(--green);
+      font-weight: 500;
+      margin-top: 1px;
+    }
+
+    .chevron {
+      color: var(--muted);
+      font-size: 0.7rem;
+      transition: transform 0.22s ease;
+      flex-shrink: 0;
+    }
+
+    .day-card.open > .day-header .chevron { transform: rotate(180deg); }
+
+    .day-body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.32s ease;
+    }
+
+    .day-body.open { max-height: 900px; }
+
+    .day-body-inner {
+      padding: 1.1rem 1.25rem 1.25rem;
+      border-top: 1px solid var(--border);
+    }
+
+    /* ── Fields ── */
+    .field { display: flex; flex-direction: column; gap: 0.28rem; }
+
+    .field label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .input-wrap { position: relative; display: flex; align-items: center; }
+
+    .input-wrap input {
+      width: 100%;
+      padding: 0.52rem 2.5rem 0.52rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.92rem;
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      transition: border-color 0.15s;
+      -moz-appearance: textfield;
+    }
+
+    .input-wrap input::-webkit-outer-spin-button,
+    .input-wrap input::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+    .input-wrap input:focus { outline: none; border-color: var(--green); }
+
+    .input-unit {
+      position: absolute;
+      right: 0.65rem;
+      font-size: 0.72rem;
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    /* ── Run ── */
+    .run-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.85rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .pace-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--green-light);
+      border-radius: 8px;
+      padding: 0.6rem 0.85rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .pace-label { font-size: 0.75rem; color: var(--muted); font-weight: 600; }
+
+    .pace-value {
+      font-family: 'DM Serif Display', Georgia, serif;
+      font-size: 1.05rem;
+      color: var(--green);
+    }
+
+    /* ── Gym table ── */
+    .gym-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 0.65rem;
+      font-size: 0.87rem;
+    }
+
+    .gym-table th {
+      text-align: left;
+      padding: 0 0.4rem 0.45rem;
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .gym-table th:first-child { padding-left: 0; }
+    .gym-table td { padding: 0.28rem 0.4rem; }
+    .gym-table td:first-child { padding-left: 0; }
+
+    .gym-table td input {
+      width: 100%;
+      padding: 0.42rem 0.5rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.87rem;
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      transition: border-color 0.15s;
+      -moz-appearance: textfield;
+    }
+
+    .gym-table td input::-webkit-outer-spin-button,
+    .gym-table td input::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+    .gym-table td input:focus { outline: none; border-color: var(--green); }
+    .gym-table td input[type="number"] { text-align: center; }
+
+    .btn-remove {
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 0.3rem 0.45rem;
+      border-radius: 5px;
+      font-size: 1rem;
+      line-height: 1;
+      transition: color 0.15s, background 0.15s;
+    }
+
+    .btn-remove:hover { color: var(--red); background: #fef2f2; }
+
+    /* ── Basketball ── */
+    .bball-wrap { display: flex; flex-direction: column; gap: 0.75rem; }
+
+    .btn-done-toggle {
+      align-self: flex-start;
+      padding: 0.55rem 1.1rem;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.87rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn-done-toggle.active {
+      background: var(--green);
+      color: #fff;
+      border-color: var(--green);
+    }
+
+    .bball-notes {
+      width: 100%;
+      padding: 0.6rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.87rem;
+      background: var(--bg);
+      color: var(--text);
+      resize: vertical;
+      min-height: 68px;
+      transition: border-color 0.15s;
+    }
+
+    .bball-notes:focus { outline: none; border-color: var(--green); }
+
+    /* ── Buttons ── */
+    .btn-add {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.45rem 0.85rem;
+      border: 1.5px dashed var(--border);
+      border-radius: 7px;
+      background: none;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn-add:hover { border-color: var(--green); color: var(--green); }
+
+    .btn-log {
+      display: block;
+      width: 100%;
+      margin-top: 0.85rem;
+      padding: 0.65rem;
+      border-radius: 8px;
+      border: none;
+      background: var(--green);
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+
+    .btn-log:hover { opacity: 0.88; }
+
+    /* ── Personal bests ── */
+    .pb-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.4rem 1.5rem;
+      box-shadow: var(--shadow);
+    }
+
+    .section-title {
+      font-family: 'DM Serif Display', Georgia, serif;
+      font-size: 1.1rem;
+      font-weight: 400;
+      margin-bottom: 0.9rem;
+    }
+
+    .pb-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.7rem;
+    }
+
+    .pb-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.85rem 0.95rem;
+      transition: border-color 0.3s, background 0.3s;
+    }
+
+    .pb-item.new-best {
+      border-color: var(--orange);
+      background: var(--orange-light);
+    }
+
+    .pb-item-label {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .pb-item-value {
+      font-family: 'DM Serif Display', Georgia, serif;
+      font-size: 1.25rem;
+      margin-top: 0.2rem;
+      color: var(--text);
+    }
+
+    .pb-item-sub {
+      font-size: 0.7rem;
+      color: var(--muted);
+      margin-top: 0.1rem;
+    }
+
+    .pb-badge {
+      display: inline-block;
+      font-size: 0.58rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      background: var(--orange);
+      color: #fff;
+      border-radius: 4px;
+      padding: 1px 5px;
+      margin-left: 3px;
+      vertical-align: middle;
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    /* ── Reset ── */
+    .actions { display: flex; justify-content: flex-end; }
+
+    .btn-reset {
+      padding: 0.58rem 1.4rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn-reset:hover {
+      background: #fef2f2;
+      color: var(--red);
+      border-color: #fca5a5;
+    }
+
+    @media (max-width: 540px) {
+      .pb-grid { grid-template-columns: 1fr; }
+      .run-grid { grid-template-columns: 1fr; }
+      .page-header { align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="page-header">
+  <div>
+    <h1>Weekly Fitness</h1>
+    <p id="week-label"></p>
+  </div>
+  <div class="streak-badge">
+    <div class="streak-value" id="streak-value">0</div>
+    <div class="streak-label">week streak</div>
+  </div>
+</div>
+
+<div class="layout">
+
+  <!-- Completion ring -->
+  <div class="completion-card">
+    <div class="ring-wrap">
+      <svg width="80" height="80" viewBox="0 0 80 80">
+        <circle cx="40" cy="40" r="34" fill="none" stroke="#e8e4de" stroke-width="7" />
+        <circle cx="40" cy="40" r="34" fill="none" stroke="#2d8a55" stroke-width="7"
+          stroke-linecap="round"
+          id="ring-arc"
+          stroke-dasharray="213.6"
+          stroke-dashoffset="213.6"
+          style="transition: stroke-dashoffset 0.4s ease" />
+      </svg>
+      <div class="ring-center" id="ring-label">0/3</div>
+    </div>
+    <div class="completion-text">
+      <h2 id="completion-title">Get started this week</h2>
+      <p id="completion-sub">Log Mon, Tue &amp; Wed to count toward your streak</p>
+      <div class="day-dots">
+        <div class="day-pip"><div class="day-pip-dot" id="pip-mon"></div> Mon</div>
+        <div class="day-pip"><div class="day-pip-dot" id="pip-tue"></div> Tue</div>
+        <div class="day-pip"><div class="day-pip-dot" id="pip-wed"></div> Wed</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Day cards -->
+  <div class="days-grid">
+
+    <!-- Monday: Run -->
+    <div class="day-card" id="card-mon">
+      <div class="day-header" onclick="toggleCard('mon')">
+        <div class="status-dot"></div>
+        <div class="day-info">
+          <div class="day-name">Monday</div>
+          <div class="day-sub" id="sub-mon">Run</div>
+          <div class="day-summary-text" id="summary-mon" style="display:none"></div>
+        </div>
+        <div class="chevron" id="chev-mon">▼</div>
+      </div>
+      <div class="day-body" id="body-mon">
+        <div class="day-body-inner">
+          <div class="run-grid">
+            <div class="field">
+              <label>Distance</label>
+              <div class="input-wrap">
+                <input type="number" id="run-dist" min="0" step="0.1" placeholder="0.0" oninput="onRunInput()" />
+                <span class="input-unit">km</span>
+              </div>
+            </div>
+            <div class="field">
+              <label>Time</label>
+              <div class="input-wrap">
+                <input type="number" id="run-time" min="0" step="1" placeholder="0" oninput="onRunInput()" />
+                <span class="input-unit">min</span>
+              </div>
+            </div>
+          </div>
+          <div class="pace-row">
+            <span class="pace-label">Pace</span>
+            <span class="pace-value" id="pace-out">— min/km</span>
+          </div>
+          <button class="btn-log" onclick="logRun()">Log Run</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tuesday: Gym -->
+    <div class="day-card" id="card-tue">
+      <div class="day-header" onclick="toggleCard('tue')">
+        <div class="status-dot"></div>
+        <div class="day-info">
+          <div class="day-name">Tuesday</div>
+          <div class="day-sub" id="sub-tue">Gym / Weights</div>
+          <div class="day-summary-text" id="summary-tue" style="display:none"></div>
+        </div>
+        <div class="chevron" id="chev-tue">▼</div>
+      </div>
+      <div class="day-body" id="body-tue">
+        <div class="day-body-inner">
+          <table class="gym-table">
+            <thead>
+              <tr>
+                <th>Exercise</th>
+                <th style="width:58px">Sets</th>
+                <th style="width:58px">Reps</th>
+                <th style="width:68px">kg</th>
+                <th style="width:36px"></th>
+              </tr>
+            </thead>
+            <tbody id="gym-tbody"></tbody>
+          </table>
+          <button class="btn-add" onclick="addGymRow()">+ Add exercise</button>
+          <button class="btn-log" onclick="logGym()">Log Workout</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Wednesday: Basketball -->
+    <div class="day-card" id="card-wed">
+      <div class="day-header" onclick="toggleCard('wed')">
+        <div class="status-dot"></div>
+        <div class="day-info">
+          <div class="day-name">Wednesday</div>
+          <div class="day-sub" id="sub-wed">Basketball</div>
+          <div class="day-summary-text" id="summary-wed" style="display:none"></div>
+        </div>
+        <div class="chevron" id="chev-wed">▼</div>
+      </div>
+      <div class="day-body" id="body-wed">
+        <div class="day-body-inner">
+          <div class="bball-wrap">
+            <button class="btn-done-toggle" id="bball-btn" onclick="toggleBball()">Mark as Done</button>
+            <div class="field">
+              <label>Notes (optional)</label>
+              <textarea class="bball-notes" id="bball-notes" placeholder="e.g. played well, 40 mins played..." oninput="saveBballDraft()"></textarea>
+            </div>
+          </div>
+          <button class="btn-log" onclick="logBball()">Log Session</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Rest days -->
+    <div class="day-card rest">
+      <div class="day-header">
+        <div class="status-dot"></div>
+        <div class="day-info">
+          <div class="day-name">Thursday</div>
+          <div class="day-sub">Rest Day</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="day-card rest">
+      <div class="day-header">
+        <div class="status-dot"></div>
+        <div class="day-info">
+          <div class="day-name">Friday</div>
+          <div class="day-sub">Rest Day</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="day-card rest">
+      <div class="day-header">
+        <div class="status-dot"></div>
+        <div class="day-info">
+          <div class="day-name">Saturday</div>
+          <div class="day-sub">Rest Day</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="day-card rest">
+      <div class="day-header">
+        <div class="status-dot"></div>
+        <div class="day-info">
+          <div class="day-name">Sunday</div>
+          <div class="day-sub">Rest Day</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Personal Bests -->
+  <div class="pb-card">
+    <div class="section-title">Personal Bests</div>
+    <div class="pb-grid">
+      <div class="pb-item" id="pb-dist-card">
+        <div class="pb-item-label">Best Distance</div>
+        <div class="pb-item-value" id="pb-dist-val">—</div>
+        <div class="pb-item-sub">longest run</div>
+      </div>
+      <div class="pb-item" id="pb-pace-card">
+        <div class="pb-item-label">Best Pace</div>
+        <div class="pb-item-value" id="pb-pace-val">—</div>
+        <div class="pb-item-sub">fastest min/km</div>
+      </div>
+      <div class="pb-item" id="pb-lift-card">
+        <div class="pb-item-label">Heaviest Lift</div>
+        <div class="pb-item-value" id="pb-lift-val">—</div>
+        <div class="pb-item-sub" id="pb-lift-sub">heaviest weight</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="btn-reset" onclick="resetWeek()">Reset week</button>
+  </div>
+
+</div>
+
+<script>
+  /* ── ISO week helpers ── */
+  function isoWeekKey(d = new Date()) {
+    const date = new Date(d);
+    date.setHours(0, 0, 0, 0);
+    date.setDate(date.getDate() + 3 - ((date.getDay() + 6) % 7));
+    const jan4 = new Date(date.getFullYear(), 0, 4);
+    const wk = 1 + Math.round(((date - jan4) / 86400000 - 3 + ((jan4.getDay() + 6) % 7)) / 7);
+    return `${date.getFullYear()}-W${String(wk).padStart(2, '0')}`;
+  }
+
+  function prevWeekKey(key) {
+    const [yr, wStr] = key.split('-W');
+    const jan4 = new Date(parseInt(yr), 0, 4);
+    const w1Mon = new Date(jan4);
+    w1Mon.setDate(jan4.getDate() - ((jan4.getDay() + 6) % 7));
+    const thisMon = new Date(w1Mon);
+    thisMon.setDate(w1Mon.getDate() + (parseInt(wStr) - 1) * 7);
+    const prevMon = new Date(thisMon);
+    prevMon.setDate(thisMon.getDate() - 7);
+    return isoWeekKey(prevMon);
+  }
+
+  /* ── Storage ── */
+  const WEEK_KEY = 'fitness_week_v1';
+  const META_KEY = 'fitness_meta_v1';
+
+  function loadWeek() {
+    try { return JSON.parse(localStorage.getItem(WEEK_KEY)) || {}; } catch { return {}; }
+  }
+
+  function saveWeek() { localStorage.setItem(WEEK_KEY, JSON.stringify(week)); }
+
+  function loadMeta() {
+    try {
+      return JSON.parse(localStorage.getItem(META_KEY)) || defaultMeta();
+    } catch { return defaultMeta(); }
+  }
+
+  function saveMeta() { localStorage.setItem(META_KEY, JSON.stringify(meta)); }
+
+  function defaultMeta() {
+    return { streak: 0, lastCompletedWeek: null, pb: { dist: null, pace: null, paceStr: null, lift: null, liftEx: '' } };
+  }
+
+  /* ── State ── */
+  const NOW_WEEK = isoWeekKey();
+  let week = loadWeek();
+  let meta = loadMeta();
+
+  // Auto-advance: if stored week is from a different ISO week, start fresh workout data
+  if (week.weekKey && week.weekKey !== NOW_WEEK) {
+    week = { weekKey: NOW_WEEK };
+    saveWeek();
+  }
+  if (!week.weekKey) { week.weekKey = NOW_WEEK; saveWeek(); }
+
+  let gymRows = (week.gym && week.gym.exercises) ? [...week.gym.exercises] : [];
+  let bballMarked = false;
+  let sessionNewPB = { dist: false, pace: false, lift: false };
+
+  /* ── Card toggle ── */
+  function toggleCard(day) {
+    const card = document.getElementById('card-' + day);
+    const body = document.getElementById('body-' + day);
+    const isOpen = card.classList.contains('open');
+    card.classList.toggle('open', !isOpen);
+    body.classList.toggle('open', !isOpen);
+  }
+
+  /* ── Mark done UI ── */
+  function markDone(day, text) {
+    const card = document.getElementById('card-' + day);
+    const body = document.getElementById('body-' + day);
+    card.classList.add('done');
+    card.classList.remove('open');
+    body.classList.remove('open');
+    document.getElementById('sub-' + day).style.display = 'none';
+    const s = document.getElementById('summary-' + day);
+    s.textContent = text;
+    s.style.display = 'block';
+  }
+
+  function unmarkDone(day, subText) {
+    const card = document.getElementById('card-' + day);
+    card.classList.remove('done');
+    document.getElementById('sub-' + day).style.display = '';
+    const s = document.getElementById('summary-' + day);
+    s.style.display = 'none';
+    s.textContent = '';
+  }
+
+  /* ── Run ── */
+  function parsePace(dist, time) {
+    if (!dist || !time || dist <= 0 || time <= 0) return null;
+    return time / dist;
+  }
+
+  function paceToStr(pace) {
+    const m = Math.floor(pace);
+    const s = Math.round((pace - m) * 60);
+    return `${m}:${String(s).padStart(2, '0')}`;
+  }
+
+  function onRunInput() {
+    const dist = parseFloat(document.getElementById('run-dist').value);
+    const time = parseFloat(document.getElementById('run-time').value);
+    const pace = parsePace(dist, time);
+    document.getElementById('pace-out').textContent = pace ? paceToStr(pace) + ' min/km' : '— min/km';
+    week.run = week.run || {};
+    week.run.distDraft = document.getElementById('run-dist').value;
+    week.run.timeDraft = document.getElementById('run-time').value;
+    saveWeek();
+  }
+
+  function logRun() {
+    const dist = parseFloat(document.getElementById('run-dist').value);
+    const time = parseFloat(document.getElementById('run-time').value);
+    if (!dist || dist <= 0 || !time || time <= 0) { alert('Enter a valid distance and time.'); return; }
+    const pace = parsePace(dist, time);
+    const ps = paceToStr(pace);
+    week.run = { dist, time, pace, paceStr: ps, done: true };
+    saveWeek();
+    checkRunPBs(dist, pace, ps);
+    markDone('mon', `${dist} km · ${time} min · ${ps}/km`);
+    updateCompletion();
+  }
+
+  /* ── Gym ── */
+  function renderGymRows() {
+    const tbody = document.getElementById('gym-tbody');
+    tbody.innerHTML = '';
+    gymRows.forEach((row, i) => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><input type="text" placeholder="e.g. Squat" value="${esc(row.name || '')}" oninput="gymRows[${i}].name=this.value;saveGymDraft()" /></td>
+        <td><input type="number" min="0" placeholder="3" value="${row.sets || ''}" oninput="gymRows[${i}].sets=this.value;saveGymDraft()" /></td>
+        <td><input type="number" min="0" placeholder="8" value="${row.reps || ''}" oninput="gymRows[${i}].reps=this.value;saveGymDraft()" /></td>
+        <td><input type="number" min="0" step="0.5" placeholder="0" value="${row.weight || ''}" oninput="gymRows[${i}].weight=this.value;saveGymDraft()" /></td>
+        <td><button class="btn-remove" onclick="removeGymRow(${i})">×</button></td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function addGymRow() {
+    gymRows.push({ name: '', sets: '', reps: '', weight: '' });
+    renderGymRows();
+    saveGymDraft();
+    // focus the new name input
+    const inputs = document.querySelectorAll('#gym-tbody tr:last-child input');
+    if (inputs[0]) inputs[0].focus();
+  }
+
+  function removeGymRow(i) {
+    gymRows.splice(i, 1);
+    renderGymRows();
+    saveGymDraft();
+  }
+
+  function saveGymDraft() {
+    week.gym = week.gym || {};
+    week.gym.exercises = gymRows;
+    saveWeek();
+  }
+
+  function logGym() {
+    const filled = gymRows.filter(r => r.name || parseFloat(r.weight) > 0);
+    if (filled.length === 0) { alert('Add at least one exercise.'); return; }
+    week.gym = { exercises: gymRows, done: true };
+    saveWeek();
+    checkGymPBs(gymRows);
+    const exCount = filled.length;
+    const maxW = Math.max(0, ...gymRows.map(r => parseFloat(r.weight) || 0));
+    markDone('tue', `${exCount} exercise${exCount !== 1 ? 's' : ''}${maxW > 0 ? ` · max ${maxW} kg` : ''}`);
+    updateCompletion();
+  }
+
+  /* ── Basketball ── */
+  function toggleBball() {
+    bballMarked = !bballMarked;
+    const btn = document.getElementById('bball-btn');
+    btn.textContent = bballMarked ? '✓  Done' : 'Mark as Done';
+    btn.classList.toggle('active', bballMarked);
+  }
+
+  function saveBballDraft() {
+    week.bball = week.bball || {};
+    week.bball.notes = document.getElementById('bball-notes').value;
+    saveWeek();
+  }
+
+  function logBball() {
+    if (!bballMarked) { alert('Mark the session as done first.'); return; }
+    const notes = document.getElementById('bball-notes').value.trim();
+    week.bball = { done: true, notes };
+    saveWeek();
+    markDone('wed', notes || 'Session complete');
+    updateCompletion();
+  }
+
+  /* ── Completion ring & streak ── */
+  function updateCompletion() {
+    const monDone = !!(week.run && week.run.done);
+    const tueDone = !!(week.gym && week.gym.done);
+    const wedDone = !!(week.bball && week.bball.done);
+    const count = [monDone, tueDone, wedDone].filter(Boolean).length;
+
+    document.getElementById('pip-mon').classList.toggle('done', monDone);
+    document.getElementById('pip-tue').classList.toggle('done', tueDone);
+    document.getElementById('pip-wed').classList.toggle('done', wedDone);
+
+    const C = 2 * Math.PI * 34;
+    document.getElementById('ring-arc').setAttribute('stroke-dashoffset', (C * (1 - count / 3)).toFixed(2));
+    document.getElementById('ring-label').textContent = `${count}/3`;
+
+    const titles = ['Get started this week', 'Keep going!', 'Almost there!', 'Week complete! 🎉'];
+    document.getElementById('completion-title').textContent = titles[count];
+
+    if (count === 3 && meta.lastCompletedWeek !== NOW_WEEK) {
+      const prev = prevWeekKey(NOW_WEEK);
+      meta.streak = meta.lastCompletedWeek === prev ? meta.streak + 1 : 1;
+      meta.lastCompletedWeek = NOW_WEEK;
+      saveMeta();
+      document.getElementById('streak-value').textContent = meta.streak;
+    }
+  }
+
+  /* ── Personal bests ── */
+  function checkRunPBs(dist, pace, paceStr) {
+    let changed = false;
+    if (meta.pb.dist === null || dist > meta.pb.dist) {
+      meta.pb.dist = dist; sessionNewPB.dist = true; changed = true;
+    }
+    if (meta.pb.pace === null || pace < meta.pb.pace) {
+      meta.pb.pace = pace; meta.pb.paceStr = paceStr; sessionNewPB.pace = true; changed = true;
+    }
+    if (changed) { saveMeta(); renderPBs(); }
+  }
+
+  function checkGymPBs(rows) {
+    let changed = false;
+    rows.forEach(r => {
+      const w = parseFloat(r.weight);
+      if (w > 0 && (meta.pb.lift === null || w > meta.pb.lift)) {
+        meta.pb.lift = w; meta.pb.liftEx = r.name || ''; sessionNewPB.lift = true; changed = true;
+      }
+    });
+    if (changed) { saveMeta(); renderPBs(); }
+  }
+
+  function renderPBs() {
+    const { dist, paceStr, lift, liftEx } = meta.pb;
+    const pb = (flag) => flag ? ' <span class="pb-badge">PB</span>' : '';
+
+    document.getElementById('pb-dist-val').innerHTML =
+      dist !== null ? `${dist} km${pb(sessionNewPB.dist)}` : '—';
+    document.getElementById('pb-dist-card').classList.toggle('new-best', sessionNewPB.dist);
+
+    document.getElementById('pb-pace-val').innerHTML =
+      paceStr ? `${paceStr}/km${pb(sessionNewPB.pace)}` : '—';
+    document.getElementById('pb-pace-card').classList.toggle('new-best', sessionNewPB.pace);
+
+    document.getElementById('pb-lift-val').innerHTML =
+      lift !== null ? `${lift} kg${pb(sessionNewPB.lift)}` : '—';
+    if (liftEx) document.getElementById('pb-lift-sub').textContent = liftEx;
+    document.getElementById('pb-lift-card').classList.toggle('new-best', sessionNewPB.lift);
+  }
+
+  /* ── Reset week ── */
+  function resetWeek() {
+    if (!confirm('Clear this week\'s entries? Personal bests and streak are kept.')) return;
+    week = { weekKey: NOW_WEEK };
+    saveWeek();
+    gymRows = [];
+    bballMarked = false;
+
+    document.getElementById('run-dist').value = '';
+    document.getElementById('run-time').value = '';
+    document.getElementById('pace-out').textContent = '— min/km';
+    document.getElementById('bball-btn').textContent = 'Mark as Done';
+    document.getElementById('bball-btn').classList.remove('active');
+    document.getElementById('bball-notes').value = '';
+
+    ['mon', 'tue', 'wed'].forEach(day => {
+      unmarkDone(day);
+      document.getElementById('card-' + day).classList.remove('open');
+      document.getElementById('body-' + day).classList.remove('open');
+    });
+
+    renderGymRows();
+    updateCompletion();
+    sessionNewPB = { dist: false, pace: false, lift: false };
+    renderPBs();
+  }
+
+  /* ── Utilities ── */
+  function esc(str) {
+    return str.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  }
+
+  /* ── Week label ── */
+  function setWeekLabel() {
+    const now = new Date();
+    const diff = now.getDay() === 0 ? -6 : 1 - now.getDay();
+    const mon = new Date(now); mon.setDate(now.getDate() + diff);
+    const sun = new Date(mon); sun.setDate(mon.getDate() + 6);
+    const o = { month: 'short', day: 'numeric' };
+    document.getElementById('week-label').textContent =
+      'Week of ' + mon.toLocaleDateString('en-AU', o) + ' – ' + sun.toLocaleDateString('en-AU', o);
+  }
+
+  /* ── Restore state ── */
+  function restore() {
+    // Run — always populate inputs so re-opening a done card shows data
+    if (week.run) {
+      const distVal = week.run.done ? week.run.dist : week.run.distDraft;
+      const timeVal = week.run.done ? week.run.time : week.run.timeDraft;
+      if (distVal) document.getElementById('run-dist').value = distVal;
+      if (timeVal) document.getElementById('run-time').value = timeVal;
+      if (distVal || timeVal) onRunInput();
+      if (week.run.done) markDone('mon', `${week.run.dist} km · ${week.run.time} min · ${week.run.paceStr}/km`);
+    }
+
+    // Gym
+    if (week.gym && week.gym.exercises) gymRows = [...week.gym.exercises];
+    renderGymRows();
+    if (gymRows.length === 0) addGymRow();
+    if (week.gym && week.gym.done) {
+      const ex = gymRows.filter(r => r.name || parseFloat(r.weight) > 0).length;
+      const maxW = Math.max(0, ...gymRows.map(r => parseFloat(r.weight) || 0));
+      markDone('tue', `${ex} exercise${ex !== 1 ? 's' : ''}${maxW > 0 ? ` · max ${maxW} kg` : ''}`);
+    }
+
+    // Basketball
+    if (week.bball) {
+      if (week.bball.notes) document.getElementById('bball-notes').value = week.bball.notes;
+      if (week.bball.done) {
+        bballMarked = true;
+        document.getElementById('bball-btn').textContent = '✓  Done';
+        document.getElementById('bball-btn').classList.add('active');
+        markDone('wed', week.bball.notes || 'Session complete');
+      }
+    }
+
+    document.getElementById('streak-value').textContent = meta.streak;
+    updateCompletion();
+    renderPBs();
+  }
+
+  /* ── Init ── */
+  setWeekLabel();
+  restore();
+</script>
+</body>
+</html>
