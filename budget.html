@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Weekly Budget</title>
+  <title>Budget</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -308,6 +308,32 @@
       border-color: #fca5a5;
     }
 
+    /* ── Section headings ── */
+    .section-heading {
+      display: flex;
+      align-items: baseline;
+      gap: 0.75rem;
+    }
+
+    .section-heading-label {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .section-heading-period {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .section-divider {
+      border: none;
+      border-top: 2px solid var(--border);
+      margin: 0.5rem 0;
+    }
+
     @media (max-width: 580px) {
       .summary-grid { grid-template-columns: 1fr; }
       .expense-row { grid-template-columns: 1fr 90px; grid-template-rows: auto auto; }
@@ -319,45 +345,48 @@
 <body>
 
 <div class="page-header">
-  <h1>Weekly Budget</h1>
-  <p>Week of <span id="week-label"></span> &nbsp;·&nbsp; $4,500 / month income</p>
+  <h1>Budget</h1>
 </div>
 
 <div class="layout">
 
-  <!-- Summary cards -->
+  <!-- ═══ MONTHLY OVERVIEW ═══ -->
+  <div class="section-heading">
+    <span class="section-heading-label">Monthly</span>
+    <span class="section-heading-period" id="month-label"></span>
+  </div>
+
   <div class="summary-grid">
     <div class="card">
-      <div class="card-label">Weekly Income</div>
-      <div class="card-value" id="card-income">$1,125</div>
-      <div class="card-sub">$4,500 / month</div>
+      <div class="card-label">Income</div>
+      <div class="card-value">$4,500</div>
+      <div class="card-sub">after tax</div>
     </div>
     <div class="card">
-      <div class="card-label">Total Expenses</div>
-      <div class="card-value" id="card-expenses">$0</div>
-      <div class="card-sub" id="card-expenses-sub">of $650 budgeted</div>
+      <div class="card-label">Expenses</div>
+      <div class="card-value" id="card-monthly-expenses">—</div>
+      <div class="card-sub">budgeted this month</div>
     </div>
     <div class="card">
-      <div class="card-label">Weekly Savings</div>
-      <div class="card-value positive" id="card-savings">$1,125</div>
-      <div class="card-sub" id="card-savings-sub">$58,500 / year</div>
+      <div class="card-label">Savings</div>
+      <div class="card-value positive" id="card-monthly-savings">—</div>
+      <div class="card-sub" id="card-monthly-savings-sub"></div>
     </div>
   </div>
 
-  <!-- Expenses -->
   <div class="expenses-card">
-    <div class="section-title">Expenses</div>
+    <div class="section-title">Monthly Bills</div>
 
-    <div class="expense-row" data-category="rent" data-budget="300">
+    <div class="expense-row" data-category="rent" data-budget="1200">
       <div>
         <div class="expense-name">Rent <span class="over-tag" id="over-rent">OVER</span></div>
-        <div class="expense-meta">Budget: $300</div>
+        <div class="expense-meta">Budget: $1,200/mo</div>
       </div>
       <div class="bar-wrap">
         <div class="bar-track"><div class="bar-fill" id="bar-rent"></div></div>
         <div class="bar-labels">
           <span id="spent-rent">$0</span>
-          <span>$300</span>
+          <span>$1,200</span>
         </div>
       </div>
       <div class="expense-input-wrap">
@@ -366,10 +395,89 @@
       </div>
     </div>
 
+    <div class="expense-row" data-category="savings-contrib">
+      <div>
+        <div class="expense-name">Savings</div>
+        <div class="expense-meta" id="savings-contrib-meta">Target: $1,450/mo</div>
+      </div>
+      <div class="bar-wrap">
+        <div class="bar-track"><div class="bar-fill" id="bar-savings-contrib"></div></div>
+        <div class="bar-labels">
+          <span id="spent-savings-contrib">$0</span>
+          <span id="savings-contrib-budget">$1,450</span>
+        </div>
+      </div>
+      <div class="expense-input-wrap">
+        <span>$</span>
+        <input class="expense-input" id="input-savings-contrib" type="number" min="0" step="0.01" placeholder="0" />
+      </div>
+    </div>
+
+  </div>
+
+  <div class="savings-card">
+    <div class="savings-header">
+      <div class="section-title" style="margin-bottom:0">Savings Allocation</div>
+      <div>
+        <div class="savings-total-label">Monthly savings</div>
+        <div class="savings-total-value" id="savings-total">—</div>
+      </div>
+    </div>
+    <div class="savings-grid">
+      <div class="savings-item">
+        <div class="savings-item-label">Index Fund</div>
+        <div class="savings-item-pct">50% of savings</div>
+        <div class="savings-item-amount" id="alloc-index">—</div>
+        <div class="savings-item-annual" id="alloc-index-annual"></div>
+      </div>
+      <div class="savings-item">
+        <div class="savings-item-label">High-Yield Savings</div>
+        <div class="savings-item-pct">25% of savings</div>
+        <div class="savings-item-amount" id="alloc-hys">—</div>
+        <div class="savings-item-annual" id="alloc-hys-annual"></div>
+      </div>
+      <div class="savings-item">
+        <div class="savings-item-label">Self-Investment</div>
+        <div class="savings-item-pct">15% of savings</div>
+        <div class="savings-item-amount" id="alloc-self">—</div>
+        <div class="savings-item-annual" id="alloc-self-annual"></div>
+      </div>
+      <div class="savings-item">
+        <div class="savings-item-label">Goals Fund</div>
+        <div class="savings-item-pct">10% of savings</div>
+        <div class="savings-item-amount" id="alloc-goals">—</div>
+        <div class="savings-item-annual" id="alloc-goals-annual"></div>
+      </div>
+    </div>
+
+  <!-- ═══ WEEKLY TRACKER ═══ -->
+  <div class="section-divider"></div>
+
+  <div class="section-heading">
+    <span class="section-heading-label">This Week</span>
+    <span class="section-heading-period" id="week-label"></span>
+  </div>
+
+  <div class="summary-grid" style="grid-template-columns: repeat(2, 1fr);">
+    <div class="card">
+      <div class="card-label">Income</div>
+      <div class="card-value">$1,125</div>
+      <div class="card-sub">$4,500 / month</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Spent</div>
+      <div class="card-value" id="card-expenses">$0</div>
+      <div class="card-sub" id="card-expenses-sub"></div>
+    </div>
+  </div>
+
+  <div class="expenses-card">
+    <div class="section-title">Expenses</div>
+
     <div class="expense-row" data-category="leisure" data-budget="200">
       <div>
         <div class="expense-name">Leisure <span class="over-tag" id="over-leisure">OVER</span></div>
-        <div class="expense-meta">Budget: $200</div>
+        <div class="expense-meta">Budget: $200/wk</div>
       </div>
       <div class="bar-wrap">
         <div class="bar-track"><div class="bar-fill" id="bar-leisure"></div></div>
@@ -387,7 +495,7 @@
     <div class="expense-row" data-category="petrol" data-budget="100">
       <div>
         <div class="expense-name">Petrol <span class="over-tag" id="over-petrol">OVER</span></div>
-        <div class="expense-meta">Budget: $100</div>
+        <div class="expense-meta">Budget: $100/wk</div>
       </div>
       <div class="bar-wrap">
         <div class="bar-track"><div class="bar-fill" id="bar-petrol"></div></div>
@@ -405,7 +513,7 @@
     <div class="expense-row" data-category="phone" data-budget="25">
       <div>
         <div class="expense-name">Phone Bill <span class="over-tag" id="over-phone">OVER</span></div>
-        <div class="expense-meta">Budget: $25</div>
+        <div class="expense-meta">Budget: $25/mo</div>
       </div>
       <div class="bar-wrap">
         <div class="bar-track"><div class="bar-fill" id="bar-phone"></div></div>
@@ -423,7 +531,7 @@
     <div class="expense-row" data-category="insurance" data-budget="25">
       <div>
         <div class="expense-name">Insurance <span class="over-tag" id="over-insurance">OVER</span></div>
-        <div class="expense-meta">Budget: $25</div>
+        <div class="expense-meta">Budget: $25/mo</div>
       </div>
       <div class="bar-wrap">
         <div class="bar-track"><div class="bar-fill" id="bar-insurance"></div></div>
@@ -438,132 +546,129 @@
       </div>
     </div>
 
-  </div>
-
-  <!-- Savings breakdown -->
-  <div class="savings-card">
-    <div class="savings-header">
-      <div class="section-title" style="margin-bottom:0">Savings Allocation</div>
+    <div class="expense-row" data-category="food" data-budget="150">
       <div>
-        <div class="savings-total-label">Weekly leftover</div>
-        <div class="savings-total-value" id="savings-total">$1,125</div>
+        <div class="expense-name">Food &amp; Groceries <span class="over-tag" id="over-food">OVER</span></div>
+        <div class="expense-meta">Budget: $150/wk</div>
+      </div>
+      <div class="bar-wrap">
+        <div class="bar-track"><div class="bar-fill" id="bar-food"></div></div>
+        <div class="bar-labels">
+          <span id="spent-food">$0</span>
+          <span>$150</span>
+        </div>
+      </div>
+      <div class="expense-input-wrap">
+        <span>$</span>
+        <input class="expense-input" id="input-food" type="number" min="0" step="0.01" placeholder="0" />
       </div>
     </div>
-    <div class="savings-grid">
-      <div class="savings-item">
-        <div class="savings-item-label">Index Fund</div>
-        <div class="savings-item-pct">50% of savings</div>
-        <div class="savings-item-amount" id="alloc-index">$562.50</div>
-        <div class="savings-item-annual" id="alloc-index-annual">$29,250 / year</div>
-      </div>
-      <div class="savings-item">
-        <div class="savings-item-label">High-Yield Savings</div>
-        <div class="savings-item-pct">25% of savings</div>
-        <div class="savings-item-amount" id="alloc-hys">$281.25</div>
-        <div class="savings-item-annual" id="alloc-hys-annual">$14,625 / year</div>
-      </div>
-      <div class="savings-item">
-        <div class="savings-item-label">Self-Investment</div>
-        <div class="savings-item-pct">15% of savings</div>
-        <div class="savings-item-amount" id="alloc-self">$168.75</div>
-        <div class="savings-item-annual" id="alloc-self-annual">$8,775 / year</div>
-      </div>
-      <div class="savings-item">
-        <div class="savings-item-label">Goals Fund</div>
-        <div class="savings-item-pct">10% of savings</div>
-        <div class="savings-item-amount" id="alloc-goals">$112.50</div>
-        <div class="savings-item-annual" id="alloc-goals-annual">$5,850 / year</div>
-      </div>
-    </div>
+
   </div>
 
-  <!-- Actions -->
   <div class="actions">
-    <button class="btn-reset" id="btn-reset">Reset all</button>
+    <button class="btn-reset" id="btn-reset">Reset week</button>
   </div>
 
 </div>
 
 <script>
-  const INCOME_WEEKLY = 1125;
+  const INCOME_MONTHLY = 4500;
+  const INCOME_WEEKLY  = 1125;
 
   const categories = [
-    { id: 'rent',      budget: 300 },
-    { id: 'leisure',   budget: 200 },
-    { id: 'petrol',    budget: 100 },
-    { id: 'phone',     budget: 25  },
-    { id: 'insurance', budget: 25  },
+    { id: 'rent',      budget: 1200, monthlyBudget: 1200, section: 'monthly' },
+    { id: 'leisure',   budget: 200,  monthlyBudget: 800,  section: 'weekly'  },
+    { id: 'petrol',    budget: 100,  monthlyBudget: 400,  section: 'weekly'  },
+    { id: 'phone',     budget: 25,   monthlyBudget: 25,   section: 'weekly'  },
+    { id: 'insurance', budget: 25,   monthlyBudget: 25,   section: 'weekly'  },
+    { id: 'food',      budget: 150,  monthlyBudget: 600,  section: 'weekly'  },
   ];
 
-function fmt(n) {
+  const totals = {};
+  categories.forEach(({ id }) => totals[id] = 0);
+  let savingsContribTotal = 0;
+
+  function fmt(n) {
     if (n < 0) return '-$' + Math.abs(n).toLocaleString('en-AU', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
     return '$' + n.toLocaleString('en-AU', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
   }
 
   function getSpent(id) {
-    const val = parseFloat(document.getElementById('input-' + id).value);
-    return isNaN(val) || val < 0 ? 0 : val;
+    const inputVal = parseFloat(document.getElementById('input-' + id).value) || 0;
+    return totals[id] + (inputVal < 0 ? 0 : inputVal);
   }
 
   function update() {
-    let totalSpent = 0;
-
+    // ── All expense bars ──
     categories.forEach(({ id, budget }) => {
       const spent = getSpent(id);
-      totalSpent += spent;
-      const pct = Math.min((spent / budget) * 100, 100);
+      const pct  = Math.min((spent / budget) * 100, 100);
       const over = spent > budget;
 
-      const bar = document.getElementById('bar-' + id);
-      bar.style.width = pct + '%';
-      bar.classList.toggle('over', over);
-
-      const inp = document.getElementById('input-' + id);
-      inp.classList.toggle('over', over);
-
-      document.getElementById('over-' + id).classList.toggle('visible', over);
+      document.getElementById('bar-'   + id).style.width = pct + '%';
+      document.getElementById('bar-'   + id).classList.toggle('over', over);
+      document.getElementById('input-' + id).classList.toggle('over', over);
+      document.getElementById('over-'  + id).classList.toggle('visible', over);
       document.getElementById('spent-' + id).textContent = fmt(spent);
     });
 
-    const savings = INCOME_WEEKLY - totalSpent;
-    const annualSavings = savings * 52;
+    // ── Weekly summary cards ──
+    const weekly     = categories.filter(c => c.section === 'weekly');
+    const weeklySpent  = weekly.reduce((s, c) => s + getSpent(c.id), 0);
+    const weeklyBudget = weekly.reduce((s, c) => s + c.budget, 0);
 
-    // Summary cards
-    document.getElementById('card-expenses').textContent = fmt(totalSpent);
-    document.getElementById('card-expenses').className = 'card-value' + (totalSpent > 650 ? ' negative' : '');
+    const monthlyPerWeek = categories
+      .filter(c => c.section === 'monthly')
+      .reduce((s, c) => s + c.budget, 0) / 4;
 
-    document.getElementById('card-savings').textContent = fmt(savings);
-    document.getElementById('card-savings').className = 'card-value' + (savings >= 0 ? ' positive' : ' negative');
-    document.getElementById('card-savings-sub').textContent = fmt(annualSavings) + ' / year';
+    const totalWeeklyBudget = weeklyBudget + monthlyPerWeek;
+    const weeklyRemaining   = INCOME_WEEKLY - weeklySpent - monthlyPerWeek;
+    const weeklyMaxSavings  = INCOME_WEEKLY - totalWeeklyBudget;
 
-    // Savings allocation
-    document.getElementById('savings-total').textContent = fmt(savings);
-    document.getElementById('savings-total').style.color = savings >= 0 ? 'var(--green)' : 'var(--red)';
+    document.getElementById('card-expenses').textContent = fmt(weeklySpent);
+    document.getElementById('card-expenses').className   = 'card-value' + (weeklySpent > weeklyBudget ? ' negative' : '');
+    document.getElementById('card-expenses-sub').textContent = 'of ' + fmt(weeklyBudget) + ' max budget';
 
-    const allocs = [
+
+    // ── Monthly summary cards (consistent with weekly × 4) ──
+    const monthlyBudget  = totalWeeklyBudget * 4;
+    const monthlySavings = INCOME_MONTHLY - monthlyBudget;
+
+    document.getElementById('card-monthly-expenses').textContent = fmt(monthlyBudget);
+    document.getElementById('card-monthly-savings').textContent  = fmt(monthlySavings);
+    document.getElementById('card-monthly-savings').className    = 'card-value' + (monthlySavings >= 0 ? ' positive' : ' negative');
+    document.getElementById('card-monthly-savings-sub').textContent = fmt(monthlySavings * 12) + ' / year';
+
+    // ── Savings allocation (monthly) ──
+    document.getElementById('savings-total').textContent = fmt(monthlySavings);
+    document.getElementById('savings-total').style.color = monthlySavings >= 0 ? 'var(--green)' : 'var(--red)';
+
+    [
       { id: 'index', pct: 0.50 },
       { id: 'hys',   pct: 0.25 },
       { id: 'self',  pct: 0.15 },
       { id: 'goals', pct: 0.10 },
-    ];
-
-    allocs.forEach(({ id, pct }) => {
-      const weekly = savings * pct;
-      const annual = weekly * 52;
-      document.getElementById('alloc-' + id).textContent = fmt(weekly);
-      document.getElementById('alloc-' + id + '-annual').textContent = fmt(annual) + ' / year';
+    ].forEach(({ id, pct }) => {
+      const monthly = monthlySavings * pct;
+      document.getElementById('alloc-' + id).textContent            = fmt(monthly);
+      document.getElementById('alloc-' + id + '-annual').textContent = fmt(monthly * 12) + ' / year';
     });
 
+    // ── Monthly savings contribution bar ──
+    const savingsInputVal = parseFloat(document.getElementById('input-savings-contrib').value) || 0;
+    const savingsDisplayed = savingsContribTotal + (savingsInputVal > 0 ? savingsInputVal : 0);
+    const savingsPct = Math.min((savingsDisplayed / monthlySavings) * 100, 100);
+    document.getElementById('bar-savings-contrib').style.width = savingsPct + '%';
+    document.getElementById('spent-savings-contrib').textContent = fmt(savingsDisplayed);
+    document.getElementById('savings-contrib-budget').textContent = fmt(monthlySavings);
+    document.getElementById('savings-contrib-meta').textContent = 'Target: ' + fmt(monthlySavings) + '/mo';
   }
 
   const STORAGE_KEY = 'budget_weekly_v1';
 
   function save() {
-    const data = {};
-    categories.forEach(({ id }) => {
-      data[id] = document.getElementById('input-' + id).value;
-    });
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...totals, _savings: savingsContribTotal }));
   }
 
   function load() {
@@ -571,31 +676,58 @@ function fmt(n) {
       const data = JSON.parse(localStorage.getItem(STORAGE_KEY));
       if (!data) return;
       categories.forEach(({ id }) => {
-        if (data[id] !== undefined) document.getElementById('input-' + id).value = data[id];
+        if (data[id] !== undefined) totals[id] = parseFloat(data[id]) || 0;
       });
+      if (data._savings !== undefined) savingsContribTotal = parseFloat(data._savings) || 0;
     } catch (_) {}
   }
 
-  // Attach listeners
   categories.forEach(({ id }) => {
-    document.getElementById('input-' + id).addEventListener('input', () => { save(); update(); });
+    const inp = document.getElementById('input-' + id);
+    inp.addEventListener('input', () => { update(); });
+    inp.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        const val = parseFloat(inp.value);
+        if (!isNaN(val) && val > 0) totals[id] += val;
+        inp.value = '';
+        save();
+        update();
+      }
+    });
+  });
+
+  const savingsInp = document.getElementById('input-savings-contrib');
+  savingsInp.addEventListener('input', () => { update(); });
+  savingsInp.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      const val = parseFloat(savingsInp.value);
+      if (!isNaN(val) && val > 0) savingsContribTotal += val;
+      savingsInp.value = '';
+      save();
+      update();
+    }
   });
 
   document.getElementById('btn-reset').addEventListener('click', () => {
     categories.forEach(({ id }) => {
       document.getElementById('input-' + id).value = '';
+      totals[id] = 0;
     });
+    savingsContribTotal = 0;
+    savingsInp.value = '';
     localStorage.removeItem(STORAGE_KEY);
     update();
   });
 
-  // Week label
+  // Date labels
   (function () {
     const now = new Date();
+    document.getElementById('month-label').textContent =
+      now.toLocaleDateString('en-AU', { month: 'long', year: 'numeric' });
+
     const day = now.getDay();
-    const diffToMon = (day === 0 ? -6 : 1 - day);
     const mon = new Date(now);
-    mon.setDate(now.getDate() + diffToMon);
+    mon.setDate(now.getDate() + (day === 0 ? -6 : 1 - day));
     const sun = new Date(mon);
     sun.setDate(mon.getDate() + 6);
     const opts = { month: 'short', day: 'numeric' };
@@ -603,7 +735,6 @@ function fmt(n) {
       mon.toLocaleDateString('en-AU', opts) + ' – ' + sun.toLocaleDateString('en-AU', opts);
   })();
 
-  // Restore saved values then render
   load();
   update();
 </script>
